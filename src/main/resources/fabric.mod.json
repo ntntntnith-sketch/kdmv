@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "kdmvclient",
+  "version": "0.1.0",
+  "name": "KDMV Client",
+  "environment": "client",
+  "entrypoints": { "client": ["kdmv.KdmvClient"] },
+  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.19.3", "fabric-api": "*", "java": ">=21" }
+}

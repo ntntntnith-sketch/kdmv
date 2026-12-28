@@ -12,9 +12,9 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -74,27 +74,46 @@ public class KdmvClient implements ClientModInitializer {
     }
 
     static class ModScreen extends Screen {
-        ModScreen() { super(Component.literal("KDMV Client")); }
+        ModScreen() { super(Component.literal("KDMV Mods")); }
 
-        @Override
-        protected void init() {
-            for (int i = 0; i < MODS.length; i++) {
-                String mod = MODS[i];
-                addRenderableWidget(Button.builder(label(mod), b -> {
-                    CONFIG.setProperty(mod, String.valueOf(!on(mod)));
-                    b.setMessage(label(mod));
-                }).bounds(width / 2 - 100, 60 + i * 24, 200, 20).build());
-            }
-        }
-
-        static Component label(String mod) {
-            return Component.literal(mod + ": " + (on(mod) ? "ON" : "OFF"));
-        }
+        int left() { return width / 2 - 140; }
+        int top() { return height / 2 - 80; }
+        int cardX(int i) { return left() + 10 + (i % 2) * 134; }
+        int cardY(int i) { return top() + 30 + (i / 2) * 56; }
 
         @Override
         public void render(GuiGraphics g, int mx, int my, float delta) {
+            int x = left(), y = top();
+            g.fill(x, y, x + 280, y + 160, 0xE01C2836);
+            g.fill(x, y, x + 280, y + 2, 0xFF7FC7B8);
+            g.drawString(font, title, x + 10, y + 12, 0xFFFFFFFF);
+            for (int i = 0; i < MODS.length; i++) {
+                int cx = cardX(i), cy = cardY(i);
+                boolean on = on(MODS[i]);
+                boolean hover = mx >= cx && mx < cx + 126 && my >= cy && my < cy + 50;
+                g.fill(cx, cy, cx + 126, cy + 50, hover ? 0x50FFFFFF : 0x22FFFFFF);
+                g.fill(cx + 8, cy + 8, cx + 10, cy + 18, 0xFF7FC7B8);
+                g.drawString(font, MODS[i], cx + 15, cy + 9, 0xFFFFFFFF);
+                g.fill(cx + 8, cy + 30, cx + 34, cy + 42, on ? 0xFF2F8F7E : 0xFF5B6B7C);
+                int knob = on ? cx + 23 : cx + 10;
+                g.fill(knob, cy + 32, knob + 9, cy + 40, 0xFFFFFFFF);
+                g.drawString(font, on ? "ON" : "OFF", cx + 40, cy + 32, 0xFFD5DDE5);
+            }
+            g.drawString(font, "Right Shift to close", x + 10, y + 147, 0xFFAAB8C6);
             super.render(g, mx, my, delta);
-            g.drawCenteredString(font, title, width / 2, 36, 0xFFFFFFFF);
+        }
+
+        @Override
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+            for (int i = 0; i < MODS.length; i++) {
+                int cx = cardX(i), cy = cardY(i);
+                if (event.button() == 0 && event.x() >= cx && event.x() < cx + 126
+                        && event.y() >= cy && event.y() < cy + 50) {
+                    CONFIG.setProperty(MODS[i], String.valueOf(!on(MODS[i])));
+                    return true;
+                }
+            }
+            return super.mouseClicked(event, doubled);
         }
 
         @Override
